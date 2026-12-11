@@ -1,26 +1,217 @@
-@import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  /* Fonts */
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+
+  /* Base colors */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* PizzaHub brand colors */
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-dark: var(--brand-dark);
+  --color-pizza-orange: var(--pizza-orange);
+  --color-pizza-cream: var(--pizza-cream);
+  --color-pizza-charcoal: var(--pizza-charcoal);
+
+  /* Charts */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* Sidebar */
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Radius */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Light theme */
+:root {
+  color-scheme: light;
+
+  --background: oklch(0.985 0.012 80);
+  --foreground: oklch(0.22 0.02 35);
+
+  --card: oklch(0.998 0.004 80);
+  --card-foreground: oklch(0.22 0.02 35);
+
+  --popover: oklch(0.998 0.004 80);
+  --popover-foreground: oklch(0.22 0.02 35);
+
+  --primary: oklch(0.52 0.20 28);
+  --primary-foreground: oklch(0.99 0.005 80);
+
+  --secondary: oklch(0.95 0.025 75);
+  --secondary-foreground: oklch(0.25 0.025 35);
+
+  --muted: oklch(0.95 0.018 75);
+  --muted-foreground: oklch(0.49 0.025 40);
+
+  --accent: oklch(0.91 0.08 70);
+  --accent-foreground: oklch(0.27 0.04 40);
+
+  --destructive: oklch(0.55 0.22 27);
+  --border: oklch(0.90 0.018 70);
+  --input: oklch(0.90 0.018 70);
+  --ring: oklch(0.57 0.18 28);
+
+  /* Brand palette */
+  --brand: #c62828;
+  --brand-foreground: #ffffff;
+  --brand-dark: #991b1b;
+  --pizza-orange: #f59e0b;
+  --pizza-cream: #fff7ed;
+  --pizza-charcoal: #292524;
+
+  /* Dashboard charts */
+  --chart-1: oklch(0.52 0.20 28);
+  --chart-2: oklch(0.72 0.16 65);
+  --chart-3: oklch(0.58 0.12 145);
+  --chart-4: oklch(0.65 0.15 80);
+  --chart-5: oklch(0.45 0.06 40);
+
+  --radius: 0.75rem;
+
+  /* Sidebar */
+  --sidebar: oklch(0.99 0.008 80);
+  --sidebar-foreground: oklch(0.22 0.02 35);
+  --sidebar-primary: oklch(0.52 0.20 28);
+  --sidebar-primary-foreground: oklch(0.99 0.005 80);
+  --sidebar-accent: oklch(0.95 0.025 75);
+  --sidebar-accent-foreground: oklch(0.25 0.025 35);
+  --sidebar-border: oklch(0.90 0.018 70);
+  --sidebar-ring: oklch(0.57 0.18 28);
+}
+
+/* Dark theme */
+.dark {
+  color-scheme: dark;
+
+  --background: oklch(0.18 0.015 35);
+  --foreground: oklch(0.97 0.008 80);
+
+  --card: oklch(0.23 0.018 35);
+  --card-foreground: oklch(0.97 0.008 80);
+
+  --popover: oklch(0.23 0.018 35);
+  --popover-foreground: oklch(0.97 0.008 80);
+
+  --primary: oklch(0.67 0.18 28);
+  --primary-foreground: oklch(0.99 0.005 80);
+
+  --secondary: oklch(0.29 0.02 40);
+  --secondary-foreground: oklch(0.96 0.008 80);
+
+  --muted: oklch(0.28 0.018 40);
+  --muted-foreground: oklch(0.72 0.015 75);
+
+  --accent: oklch(0.32 0.06 65);
+  --accent-foreground: oklch(0.96 0.008 80);
+
+  --destructive: oklch(0.65 0.19 25);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.67 0.18 28);
+
+  /* Brand palette */
+  --brand: #ef5350;
+  --brand-foreground: #ffffff;
+  --brand-dark: #c62828;
+  --pizza-orange: #fbbf24;
+  --pizza-cream: #292524;
+  --pizza-charcoal: #f5f5f4;
+
+  /* Charts */
+  --chart-1: oklch(0.67 0.18 28);
+  --chart-2: oklch(0.76 0.15 65);
+  --chart-3: oklch(0.67 0.12 145);
+  --chart-4: oklch(0.72 0.15 80);
+  --chart-5: oklch(0.60 0.06 40);
+
+  /* Sidebar */
+  --sidebar: oklch(0.21 0.018 35);
+  --sidebar-foreground: oklch(0.97 0.008 80);
+  --sidebar-primary: oklch(0.67 0.18 28);
+  --sidebar-primary-foreground: oklch(0.99 0.005 80);
+  --sidebar-accent: oklch(0.29 0.02 40);
+  --sidebar-accent-foreground: oklch(0.96 0.008 80);
+  --sidebar-border: oklch(1 0 0 / 12%);
+  --sidebar-ring: oklch(0.67 0.18 28);
+}
+
+/* Base styles */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    min-height: 100vh;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Text selection */
+::selection {
+  background: var(--brand);
+  color: white;
 }
