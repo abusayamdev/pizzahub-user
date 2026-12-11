@@ -14,7 +14,6 @@ const accountLinks = [
   { label: "Join as Restaurant", href: "/register" },
 ];
 
-// Facebook icon
 function FacebookIcon() {
   return (
     <svg
@@ -28,7 +27,6 @@ function FacebookIcon() {
   );
 }
 
-// Instagram icon
 function InstagramIcon() {
   return (
     <svg
@@ -53,7 +51,7 @@ export default function Footer() {
     <footer className="bg-stone-950 text-stone-300">
       {/* Main Footer */}
       <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
-        {/* Brand Section */}
+        {/* Brand */}
         <div>
           <Link
             href="/"
@@ -134,7 +132,7 @@ export default function Footer() {
           </ul>
         </div>
 
-        {/* Contact Information */}
+        {/* Contact */}
         <div>
           <h3 className="mb-6 text-base font-bold text-white">Contact Us</h3>
 
@@ -163,7 +161,7 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Footer CTA */}
+      {/* Call to Action */}
       <div className="border-y border-stone-800">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 px-4 py-8 sm:px-6 md:flex-row lg:px-8">
           <div>
@@ -191,7 +189,7 @@ export default function Footer() {
 
       {/* Copyright */}
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-6 text-xs text-stone-500 sm:px-6 md:flex-row lg:px-8">
-        <p>© {new Date().getFullYear()} PizzaHub. All rights reserved.</p>
+        <p>© 2026 PizzaHub. All rights reserved.</p>
 
         <p>Made with care for pizza lovers.</p>
       </div>
