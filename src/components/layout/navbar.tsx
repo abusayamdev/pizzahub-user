@@ -43,8 +43,15 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const isActive = (href: string) => {
-    if (href === "/") return pathname === "/";
-    if (href.startsWith("/#")) return pathname === "/";
+    if (href === "/") {
+      return pathname === "/";
+    }
+
+    // Section links should not appear as active routes.
+    if (href.startsWith("/#")) {
+      return false;
+    }
+
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
