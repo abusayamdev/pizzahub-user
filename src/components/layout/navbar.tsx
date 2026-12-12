@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -41,6 +41,14 @@ export default function Navbar() {
   const { data: session } = authClient.useSession();
   const { theme, setTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Theme is only known on the client; render the same icon on the server
+  // and on first client render to avoid a hydration mismatch.
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
 
   const user = session?.user ?? null;
   const dashboardLink = dashboardPathForRole(user?.role);
@@ -140,7 +148,7 @@ export default function Navbar() {
             aria-label="Toggle dark mode"
             className="flex size-10 items-center justify-center rounded-full border border-stone-200 text-stone-700 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:text-stone-200 dark:hover:bg-stone-800"
           >
-            {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+            {mounted && theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
           </button>
 
           {!user ? (
@@ -231,7 +239,7 @@ export default function Navbar() {
             aria-label="Toggle dark mode"
             className="flex size-10 items-center justify-center rounded-xl border border-stone-200 text-stone-700 dark:border-stone-700 dark:text-stone-200"
           >
-            {theme === "dark" ? <Sun size={19} /> : <Moon size={19} />}
+            {mounted && theme === "dark" ? <Sun size={19} /> : <Moon size={19} />}
           </button>
           <button
             type="button"
