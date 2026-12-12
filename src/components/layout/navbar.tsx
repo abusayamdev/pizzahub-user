@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Pizza,
   Menu,
@@ -11,20 +11,23 @@ import {
   LayoutDashboard,
   LogOut,
   ChevronDown,
-  UserRound,
+  Settings,
+  Moon,
+  Sun,
 } from "lucide-react";
+import { useTheme } from "next-themes";
+import { toast } from "sonner";
 
-type UserRole = "customer" | "vendor" | "admin";
-
-interface NavbarUser {
-  name: string;
-  role: UserRole;
-}
-
-interface NavbarProps {
-  user?: NavbarUser | null;
-  onLogout?: () => void;
-}
+import { authClient } from "@/lib/auth-client";
+import { dashboardPathForRole, settingsPathForRole } from "@/lib/api";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const navigationLinks = [
   { label: "Home", href: "/" },
@@ -32,15 +35,16 @@ const navigationLinks = [
   { label: "Why PizzaHub", href: "/#why-us" },
 ];
 
-const dashboardRoutes: Record<UserRole, string> = {
-  customer: "/dashboard/customer",
-  vendor: "/dashboard/vendor",
-  admin: "/dashboard/admin",
-};
-
-export default function Navbar({ user = null, onLogout }: NavbarProps) {
+export default function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const { data: session } = authClient.useSession();
+  const { theme, setTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const user = session?.user ?? null;
+  const dashboardLink = dashboardPathForRole(user?.role);
+  const settingsLink = settingsPathForRole(user?.role);
 
   const isActive = (href: string) => {
     if (href === "/") {
@@ -57,10 +61,24 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
 
   const closeMobileMenu = () => setMobileMenuOpen(false);
 
-  const dashboardLink = user ? dashboardRoutes[user.role] : "/login";
+  const handleLogout = async () => {
+    closeMobileMenu();
+    const { error } = await authClient.signOut();
+    if (error) {
+      toast.error(error.message || "Failed to sign out. Please try again.");
+      return;
+    }
+    toast.success("Signed out successfully.");
+    router.push("/");
+    router.refresh();
+  };
+
+  const toggleTheme = () => {
+    setTheme(theme === "dark" ? "light" : "dark");
+  };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-stone-200 bg-white">
+    <header className="sticky top-0 z-50 w-full border-b border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-950">
       {/* Announcement Bar */}
       <div className="bg-brand px-4 py-2 text-center text-xs font-medium tracking-wide text-white sm:text-sm">
         Discover your favorite pizza. Explore local restaurants!
@@ -79,7 +97,7 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
           </div>
 
           <div className="leading-none">
-            <span className="text-[25px] font-black tracking-tight text-stone-900">
+            <span className="text-[25px] font-black tracking-tight text-stone-900 dark:text-white">
               Pizza<span className="text-brand">Hub</span>
             </span>
 
@@ -102,7 +120,7 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
               className={`relative py-2 text-sm font-semibold transition-colors ${
                 isActive(item.href)
                   ? "text-brand"
-                  : "text-stone-600 hover:text-brand"
+                  : "text-stone-600 hover:text-brand dark:text-stone-300"
               }`}
             >
               {item.label}
@@ -116,11 +134,20 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
 
         {/* Desktop Authentication */}
         <div className="hidden items-center gap-3 lg:flex">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label="Toggle dark mode"
+            className="flex size-10 items-center justify-center rounded-full border border-stone-200 text-stone-700 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:text-stone-200 dark:hover:bg-stone-800"
+          >
+            {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
+
           {!user ? (
             <>
               <Link
                 href="/login"
-                className="rounded-full px-4 py-3 text-sm font-bold text-stone-700 transition-colors hover:bg-stone-100"
+                className="rounded-full px-4 py-3 text-sm font-bold text-stone-700 transition-colors hover:bg-stone-100 dark:text-stone-200 dark:hover:bg-stone-800"
               >
                 Sign In
               </Link>
@@ -137,14 +164,23 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
               </Link>
             </>
           ) : (
-            <details className="group relative">
-              <summary className="flex cursor-pointer list-none items-center gap-3 rounded-full border border-stone-200 px-4 py-2.5 hover:bg-stone-50">
-                <div className="flex size-9 items-center justify-center rounded-full bg-orange-100 text-brand">
-                  <UserRound size={19} />
-                </div>
+            <DropdownMenu>
+              <DropdownMenuTrigger className="flex items-center gap-3 rounded-full border border-stone-200 px-4 py-2.5 outline-none transition-colors hover:bg-stone-50 dark:border-stone-700 dark:hover:bg-stone-800">
+                {user.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={user.image}
+                    alt={user.name}
+                    className="size-9 rounded-full object-cover"
+                  />
+                ) : (
+                  <div className="flex size-9 items-center justify-center rounded-full bg-orange-100 text-sm font-bold text-brand">
+                    {user.name?.trim().charAt(0).toUpperCase() || "P"}
+                  </div>
+                )}
 
                 <div className="text-left">
-                  <span className="block max-w-28 truncate text-sm font-bold text-stone-800">
+                  <span className="block max-w-28 truncate text-sm font-bold text-stone-800 dark:text-stone-100">
                     {user.name}
                   </span>
                   <span className="block text-[10px] capitalize text-stone-500">
@@ -154,49 +190,64 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
 
                 <ChevronDown
                   size={15}
-                  className="text-stone-500 transition-transform group-open:rotate-180"
+                  className="text-stone-500 transition-transform"
                 />
-              </summary>
+              </DropdownMenuTrigger>
 
-              <div className="absolute right-0 top-full mt-3 w-56 rounded-2xl border border-stone-200 bg-white p-2 shadow-xl">
-                <Link
-                  href={dashboardLink}
-                  className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-stone-700 hover:bg-orange-50 hover:text-brand"
-                >
-                  <LayoutDashboard size={18} />
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel>
+                  <span className="block truncate">{user.name}</span>
+                  <span className="block truncate text-xs font-normal text-stone-500">
+                    {user.email}
+                  </span>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => router.push(dashboardLink)}>
+                  <LayoutDashboard size={16} className="mr-2" />
                   Dashboard
-                </Link>
-
-                {onLogout && (
-                  <button
-                    type="button"
-                    onClick={onLogout}
-                    className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-red-600 hover:bg-red-50"
-                  >
-                    <LogOut size={18} />
-                    Sign Out
-                  </button>
-                )}
-              </div>
-            </details>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => router.push(settingsLink)}>
+                  <Settings size={16} className="mr-2" />
+                  Profile Settings
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={handleLogout}
+                  className="text-red-600 focus:text-red-600"
+                >
+                  <LogOut size={16} className="mr-2" />
+                  Logout
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           )}
         </div>
 
         {/* Mobile Menu Toggle */}
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen((open) => !open)}
-          className="flex size-10 items-center justify-center rounded-xl border border-stone-200 text-stone-800 transition-colors hover:bg-stone-100 lg:hidden"
-          aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={mobileMenuOpen}
-        >
-          {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
-        </button>
+        <div className="flex items-center gap-2 lg:hidden">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label="Toggle dark mode"
+            className="flex size-10 items-center justify-center rounded-xl border border-stone-200 text-stone-700 dark:border-stone-700 dark:text-stone-200"
+          >
+            {theme === "dark" ? <Sun size={19} /> : <Moon size={19} />}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            className="flex size-10 items-center justify-center rounded-xl border border-stone-200 text-stone-800 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:text-stone-100 dark:hover:bg-stone-800 lg:hidden"
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileMenuOpen}
+          >
+            {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile Navigation */}
       {mobileMenuOpen && (
-        <div className="border-t border-stone-200 bg-white px-4 pb-6 pt-4 shadow-lg lg:hidden">
+        <div className="border-t border-stone-200 bg-white px-4 pb-6 pt-4 shadow-lg dark:border-stone-800 dark:bg-stone-950 lg:hidden">
           <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
             {navigationLinks.map((item) => (
               <Link
@@ -206,7 +257,7 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
                 className={`rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${
                   isActive(item.href)
                     ? "bg-orange-50 text-brand"
-                    : "text-stone-700 hover:bg-stone-50"
+                    : "text-stone-700 hover:bg-stone-50 dark:text-stone-200 dark:hover:bg-stone-800"
                 }`}
               >
                 {item.label}
@@ -214,13 +265,13 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
             ))}
           </nav>
 
-          <div className="mt-4 border-t border-stone-100 pt-4">
+          <div className="mt-4 border-t border-stone-100 pt-4 dark:border-stone-800">
             {!user ? (
               <div className="grid grid-cols-2 gap-3">
                 <Link
                   href="/login"
                   onClick={closeMobileMenu}
-                  className="rounded-full border border-stone-300 px-4 py-3 text-center text-sm font-bold text-stone-700 hover:bg-stone-50"
+                  className="rounded-full border border-stone-300 px-4 py-3 text-center text-sm font-bold text-stone-700 dark:border-stone-600 dark:text-stone-100"
                 >
                   Sign In
                 </Link>
@@ -236,12 +287,20 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
             ) : (
               <div className="space-y-3">
                 <div className="flex items-center gap-3 px-3 py-2">
-                  <div className="flex size-10 items-center justify-center rounded-full bg-orange-100 text-brand">
-                    <UserRound size={20} />
-                  </div>
-
+                  {user.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={user.image}
+                      alt={user.name}
+                      className="size-10 rounded-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex size-10 items-center justify-center rounded-full bg-orange-100 text-sm font-bold text-brand">
+                      {user.name?.trim().charAt(0).toUpperCase() || "P"}
+                    </div>
+                  )}
                   <div>
-                    <p className="text-sm font-bold text-stone-900">
+                    <p className="text-sm font-bold text-stone-900 dark:text-white">
                       {user.name}
                     </p>
                     <p className="text-xs capitalize text-stone-500">
@@ -259,19 +318,23 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
                   Dashboard
                 </Link>
 
-                {onLogout && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onLogout();
-                      closeMobileMenu();
-                    }}
-                    className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-bold text-red-600 hover:bg-red-50"
-                  >
-                    <LogOut size={18} />
-                    Sign Out
-                  </button>
-                )}
+                <Link
+                  href={settingsLink}
+                  onClick={closeMobileMenu}
+                  className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-stone-700 hover:bg-stone-50 dark:text-stone-200 dark:hover:bg-stone-800"
+                >
+                  <Settings size={18} />
+                  Profile Settings
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-bold text-red-600 hover:bg-red-50"
+                >
+                  <LogOut size={18} />
+                  Logout
+                </button>
               </div>
             )}
           </div>
